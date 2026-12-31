@@ -293,6 +293,19 @@ const hadithIndex = async () => (_hi = _hi || getJSON("data/hadith/index.json"))
 const hadithCats = async () => (_hc = _hc || getJSON("data/hadith/categories.json"));
 const surahFile = (n) => getJSON("data/quran/s" + String(n).padStart(3, "0") + ".json");
 const hadithChunk = (ch) => getJSON("data/hadith/chunk-" + ch + ".json");
+let META = { q: null, h: null };
+async function loadMeta() {
+  try { META.q = await getJSON("data/quran/meta.json"); } catch (e) { META.q = {}; }
+  try { META.h = await getJSON("data/hadith/meta.json"); } catch (e) { META.h = {}; }
+}
+function qCredit() {
+  const m = META.q || {};
+  return "المصدر: QuranEnc.com" + (m.title ? " — " + m.title : " — التفسير الميسر") + (m.version ? " · الإصدار " + m.version : "");
+}
+function hCredit() {
+  const m = META.h || {};
+  return "المصدر: HadeethEnc.com" + (m.date ? " · نسخة البيانات " + m.date : "");
+}
 const HAR = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g;
 const norm = (s) => (s || "").replace(HAR, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
 const mark = (n, a) => n + ":" + a;
@@ -367,7 +380,7 @@ async function fillDaily() {
       '<div class="ayah" style="border-bottom:0;cursor:pointer" data-go="#/quran/' + d.n + "/" + d.a + '">' + esc(d.t) +
       '<span class="num">' + d.a + "</span></div>" +
       '<div class="tafsir" style="border-top:1px solid var(--line)"><div class="ttl">التفسير الميسر</div>' + esc(d.f) + "</div>" +
-      '<div class="src" style="padding:10px 16px 14px">QuranEnc · سورة ' + esc(d.name) + "</div></div>";
+      '<div class="src" style="padding:10px 16px 14px;display:block">سورة ' + esc(d.name) + " · " + qCredit() + "</div></div>";
   } catch (e) { el("daily-ayah").innerHTML = ""; }
 
   try {
@@ -413,7 +426,7 @@ async function viewQuranList() {
     (S.marks.some((x) => x.split(":")[0] == s.n) ? '<span style="color:var(--gold)">' + svg("mark", 15) + "</span>" : "") +
     '<span class="chev">' + svg("chev", 14) + "</span></a>").join("");
   v += "</div>";
-  v += '<div class="src" style="padding:0 4px 20px">النص القرآني والتفسير الميسر من <a href="#/sources">QuranEnc</a> — الصفحة الرسمية لترجمات معاني القرآن وتفسيره.</div>';
+  v += '<div class="src" style="padding:0 4px 20px;display:block">' + qCredit() + ' — <a href="#/sources">المصادر والحقوق</a></div>';
   v += "</div></div>";
   return v;
 }
@@ -440,7 +453,7 @@ async function viewReader(n, a) {
   v += '<div style="display:flex;gap:10px">' +
     (n > 1 ? '<a class="btn soft" style="flex:1" href="#/quran/' + (n - 1) + '">' + svg("back", 15) + " " + esc(idx[n - 2].name) + "</a>" : "") +
     (n < 114 ? '<a class="btn soft" style="flex:1" href="#/quran/' + (n + 1) + '">' + esc(idx[n].name) + " " + svg("chev", 15) + "</a>" : "") + "</div>";
-  v += '<div class="src" style="padding:0 4px 20px">النص والتفسير من QuranEnc (التفسير الميسر — مجمع الملك فهد).</div>';
+  v += '<div class="src" style="padding:0 4px 20px;display:block">' + qCredit() + ' — مجمع الملك فهد لطباعة المصحف الشريف. <a href="#/sources">المصادر</a></div>';
   v += "</div></div>";
   return v;
 }
@@ -497,7 +510,8 @@ async function runQuranSearch(q) {
         '<div class="t" style="font-family:var(--quran);font-size:19px;white-space:normal;line-height:1.9">' + esc(snip) + "</div>" +
         '<div class="s">سورة ' + esc(idx[h[0] - 1].name) + " · الآية " + h[1] + "</div></div>" +
         '<span class="chev">' + svg("chev", 14) + "</span></a>";
-    }).join("") + "</div>" + '<div class="note" style="padding:0 4px 16px">أول ' + hits.length + " نتيجة.</div>";
+    }).join("") + "</div>" + '<div class="note" style="padding:0 4px 8px">أول ' + hits.length + " نتيجة.</div>" +
+      '<div class="src" style="padding:0 4px 16px;display:block">' + qCredit() + "</div>";
   } catch (e) { box.innerHTML = '<div class="card pad note">تعذر تحميل فهرس البحث.</div>'; }
 }
 
@@ -521,7 +535,7 @@ async function viewHadithRoots() {
     '<div class="txt"><div class="t">' + esc(r.t) + '</div><div class="s">' + r.n + " حديثًا</div></div>" +
     '<span class="chev">' + svg("chev", 14) + "</span></a>").join("");
   v += "</div>";
-  v += '<div class="src" style="padding:0 4px 20px">الأحاديث وشروحها ودرجاتها من <a href="#/sources">HadeethEnc</a> — موسوعة الأحاديث النبوية المترجمة.</div>';
+  v += '<div class="src" style="padding:0 4px 20px;display:block">' + hCredit() + ' — <a href="#/sources">المصادر والحقوق</a></div>';
   v += "</div></div>";
   return v;
 }
@@ -544,7 +558,7 @@ async function viewHadithCat(id) {
   }
   v += '<div class="card" id="hlist">' + hadithRows(list.slice(0, 30)) + "</div>";
   if (list.length > 30) v += '<button class="btn soft wide" id="hmore" data-off="30" data-cat="' + id + '">عرض المزيد (' + (list.length - 30) + ")</button>";
-  v += '<div class="src" style="padding:0 4px 20px">المصدر: HadeethEnc</div>';
+  v += '<div class="src" style="padding:0 4px 20px;display:block">' + hCredit() + "</div>";
   v += "</div></div>";
   return v;
 }
@@ -572,7 +586,7 @@ async function viewHadithDetail(id) {
   if (rec.w && rec.w.length) v += '<div class="card pad"><div class="card-title"><h2>معاني الكلمات</h2></div><div style="display:grid;gap:8px">' +
     rec.w.map((x) => '<div style="font-size:13.5px"><b style="color:var(--brand)">' + esc(x.word || "") + "</b> — " + esc((x.meaning || "").trim()) + "</div>").join("") + "</div></div>";
   if (rec.rf) v += '<div class="card pad"><div class="card-title"><h2>التخريج والمراجع</h2></div><div class="note" style="white-space:pre-line">' + esc(rec.rf) + "</div></div>";
-  v += '<div class="src" style="padding:0 4px 20px">المصدر: <a href="https://hadeethenc.com" target="_blank" rel="noopener">HadeethEnc</a> · موسوعة الأحاديث النبوية المترجمة</div>';
+  v += '<div class="src" style="padding:0 4px 20px;display:block">' + hCredit() + ' — <a href="https://hadeethenc.com/ar/browse/hadeeth/' + esc(h.id) + '" target="_blank" rel="noopener">صفحة الحديث في الموسوعة</a></div>';
   v += "</div></div>";
   return v;
 }
@@ -601,7 +615,8 @@ async function runHadithSearch(q) {
       return '<a class="row" href="#/hadith/h/' + x.row[0] + '"><div class="txt">' +
         '<div class="t" style="font-family:var(--hadith);font-size:17px;white-space:normal;line-height:1.7">' + esc(title) + "</div>" +
         '<div class="s">' + (x.title ? "تطابق في العنوان" : "تطابق في المتن") + " · " + esc((x.h && x.h.g ? x.h.g : "").slice(0, 24)) + "</div></div></a>";
-    }).join("") + "</div>" + '<div class="note" style="padding:0 4px 16px">أول ' + hits.length + " نتيجة.</div>";
+    }).join("") + "</div>" + '<div class="note" style="padding:0 4px 8px">أول ' + hits.length + " نتيجة.</div>" +
+      '<div class="src" style="padding:0 4px 16px;display:block">' + qCredit() + "</div>";
   } catch (e) { box.innerHTML = '<div class="card pad note">تعذر تحميل فهرس البحث.</div>'; }
 }
 
@@ -628,7 +643,7 @@ async function viewAdhkar() {
   v += "</div>";
   v += '<a class="card pad" href="#/tasbih" style="text-decoration:none;display:flex;align-items:center;gap:12px">' +
     '<div class="numbadge">' + svg("beads", 18) + '</div><div style="flex:1"><div style="font-size:14px;font-weight:600">المسبحة</div><div class="note">عدّاد تسبيح بأهداف ٣٣ و٩٩ و١٠٠</div></div><span class="chev">' + svg("chev", 14) + "</span></a>";
-  v += '<div class="src" style="padding:0 4px 20px">الأذكار من <a href="#/sources">HadeethEnc</a></div>';
+  v += '<div class="src" style="padding:0 4px 20px;display:block">' + hCredit() + ' — <a href="#/sources">المصادر والحقوق</a></div>';
   v += "</div></div>";
   return v;
 }
@@ -658,7 +673,7 @@ async function viewAdhkarSection(id) {
       "</span></div></div>";
   }
   v += "</div>";
-  v += '<div class="src" style="padding:0 4px 20px">المصدر: <a href="https://hadeethenc.com" target="_blank" rel="noopener">HadeethEnc</a></div>';
+  v += '<div class="src" style="padding:0 4px 20px;display:block">' + hCredit() + "</div>";
   v += "</div></div>";
   return v;
 }
@@ -769,17 +784,38 @@ async function viewSettings() {
   return v;
 }
 async function viewSources() {
-  return '<div class="wrap"><div class="stack" style="padding-top:6px">' +
-    '<div class="card pad"><div class="card-title"><h2>المصادر</h2></div>' +
-    '<div class="expl">كل نص في التطبيق مأخوذ من مصدره الرسمي كما هو، بدون تعديل ولا كتابة من عندنا.</div></div>' +
-    '<div class="card"><div class="row" style="cursor:default"><div class="txt"><div class="t">القرآن الكريم والتفسير الميسر</div>' +
-    '<div class="s" style="white-space:normal">موسوعة القرآن الكريم — QuranEnc، التفسير الميسر الصادر عن مجمع الملك فهد لطباعة المصحف الشريف. النص العثماني والتفسير من واجهة الموسوعة.</div></div></div>' +
-    '<div class="row" style="cursor:default"><div class="txt"><div class="t">الأحاديث وشروحها</div>' +
-    '<div class="s" style="white-space:normal">موسوعة الأحاديث النبوية المترجمة — HadeethEnc، مع درجة الحديث وتخريجه ومراجعه كما وردت فيه.</div></div></div>' +
-    '<div class="row" style="cursor:default"><div class="txt"><div class="t">الجمعية العلمية للعناية بلغات القرآن</div>' +
-    '<div class="s" style="white-space:normal">IslamHouse و islamiccontent.org: المحتوى متاح للمطورين مجانًا بشرط ذكر المصدر، وهو ما يفعله التطبيق في كل شاشة.</div></div></div></div>' +
-    '<div class="card pad"><div class="card-title"><h2>تنبيه</h2></div><div class="expl">المواقيت محسوبة فلكيًا، وقد تختلف دقيقة أو دقيقتين عن تقويم مسجدك. راجع مسجدك في الصلاة. الأذكار والأدعية معروضة بنصها من الموسوعة، والعدّاد أداة لك أنت.</div></div>' +
-    '<div class="foot">QuranEnc · HadeethEnc · islamiccontent.org</div></div></div>';
+  const q = META.q || {}, h = META.h || {};
+  const row = (title, body) => '<div class="row" style="cursor:default"><div class="txt"><div class="t">' + esc(title) +
+    '</div><div class="s" style="white-space:normal;line-height:1.8">' + body + "</div></div></div>";
+  let v = '<div class="wrap"><div class="stack" style="padding-top:6px">';
+  v += '<div class="card pad"><div class="card-title"><h2>المصادر والحقوق</h2></div>' +
+    '<div class="expl">كل نص في التطبيق مأخوذ من مصدره الرسمي كما نُشر، بلا تعديل ولا حذف. والمحتوى مجاني للمستخدم: لا يُباع ولا يُشترط له دفع.</div></div>';
+  v += '<div class="card">';
+  v += row("القرآن الكريم والتفسير",
+    "الرسم العثماني مع <b>التفسير الميسر</b> الصادر عن مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة.<br>" +
+    "الإصدار: <b>" + esc(q.version || "—") + "</b>" + (q.date ? " (" + esc(q.date) + ")" : "") + "<br>" +
+    'المصدر: <a href="https://quranenc.com/ar/browse/arabic_moyassar" target="_blank" rel="noopener">QuranEnc.com</a> — موسوعة القرآن الكريم.');
+  v += row("الأحاديث النبوية",
+    "نص الحديث وشرحه وفوائده ومعاني كلماته ودرجته وتخريجه.<br>" +
+    "نسخة البيانات: <b>" + esc(h.date || "—") + "</b><br>" +
+    'المصدر: <a href="https://hadeethenc.com" target="_blank" rel="noopener">HadeethEnc.com</a> — موسوعة الأحاديث النبوية المترجمة.');
+  v += row("الجهة المانحة",
+    'المحتوى من الجمعية العلمية للعناية بلغات القرآن: <a href="https://islamhouse.com" target="_blank" rel="noopener">IslamHouse.com</a> ومنصة خدمات المطورين ' +
+    '<a href="https://dev.islamiccontent.org" target="_blank" rel="noopener">islamiccontent.org</a>، متاح للمطورين مجانًا بشرط ذكر المصدر ورقم الإصدار، وهو ما يفعله التطبيق في كل شاشة يعرض فيها نصًا.');
+  v += "</div>";
+  v += '<div class="card pad"><div class="card-title"><h2>الالتزام بالشروط</h2></div>' +
+    '<ul class="hints">' +
+    "<li>النص يُعرض كما نُشر تمامًا، دون تغيير أو اختصار.</li>" +
+    "<li>المحتوى مجاني للمستخدم ولا يُباع.</li>" +
+    "<li>يُذكر اسم الترجمة ورقم إصدارها واسم المصدر عند كل موضع يُعرض فيه النص.</li>" +
+    "<li>تُؤخذ أحدث نسخة من المصدر قبل كل إصدار من التطبيق.</li>" +
+    "</ul></div>";
+  v += '<div class="card pad"><div class="card-title"><h2>الإبلاغ عن خطأ</h2></div>' +
+    '<div class="expl">أي خطأ في نص أو ترجمة يُبلَّغ عنه إلى الجهة المانحة على ' +
+    '<a href="mailto:admin@islamhouse.com" style="color:var(--brand)">admin@islamhouse.com</a>، وكذلك عبر صفحات المصادر الرسمية، ليُصحَّح من المصدر ويُحدَّث التطبيق.</div></div>';
+  v += '<div class="card pad"><div class="card-title"><h2>تنبيه</h2></div><div class="expl">المواقيت محسوبة فلكيًا داخل التطبيق، وقد تختلف دقيقة أو دقيقتين عن تقويم مسجدك؛ راجع مسجدك في الصلاة.</div></div>';
+  v += '<div class="foot">QuranEnc.com · HadeethEnc.com · IslamHouse.com</div></div></div>';
+  return v;
 }
 
 /* ==========================================================================
@@ -1063,5 +1099,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) { co
 /* ------------------------------ boot ------------------------------ */
 applyTheme();
 applyFont();
-if (!location.hash) location.hash = "#/";
-render();
+loadMeta().then(() => {
+  if (!location.hash) location.hash = "#/";
+  render();
+});

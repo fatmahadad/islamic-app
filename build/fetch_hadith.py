@@ -31,8 +31,27 @@ def download():
             return os.path.join(tmp, f)
     raise SystemExit("لا يوجد ملف sqlite في الأرشيف")
 
+
+def dataset_meta():
+    """تاريخ بناء ملف البيانات المنشور = مرجع النسخة؛ الموسوعة لا تنشر رقم إصدار للمجموعة."""
+    import datetime
+    tmp = tempfile.mkdtemp()
+    zpath = os.path.join(tmp, "ar.sqlite.zip")
+    urllib.request.urlretrieve(URL, zpath)
+    with zipfile.ZipFile(zpath) as z:
+        info = [i for i in z.infolist() if i.filename.endswith(".sqlite")][0]
+    d = datetime.date(*info.date_time[:3])
+    return {"source": "HadeethEnc.com", "dataset": info.filename,
+            "date": d.strftime("%d/%m/%Y"),
+            "note": "لا تنشر الموسوعة رقم إصدار للمجموعة؛ تاريخ بناء الملف هو مرجع النسخة.",
+            "url": "https://hadeethenc.com/ar/browse/download/ar/sqlite",
+            "fetched": datetime.date.today().isoformat()}
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    meta = dataset_meta()
+    json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), ensure_ascii=False, indent=1)
+    print("نسخة البيانات:", meta["date"])
     db = download()
     c = sqlite3.connect(db)
     c.row_factory = sqlite3.Row

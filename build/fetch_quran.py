@@ -24,6 +24,18 @@ def norm(s):
         s = s.replace(a, b)
     return s
 
+def translation_meta():
+    """اسم الترجمة ورقم إصدارها كما تنشره الموسوعة — يُكتب في data/quran/meta.json ويُعرض داخل التطبيق."""
+    html = get("https://quranenc.com/ar/home")
+    m = re.search(r'\{"key":"%s".*?\}' % KEY, html)
+    if not m:
+        raise SystemExit("لم أجد بيانات الترجمة في صفحة الموسوعة")
+    d = json.loads(m.group(0))
+    return {"key": d["key"], "title": d["title"], "description": d["desc"],
+            "version": d["version"], "date": d["date"], "url": d["url"],
+            "source": "QuranEnc.com", "fetched": __import__("datetime").date.today().isoformat()}
+
+
 def sura_names():
     """أسماء السور الـ114 كما تعرضها صفحة الموسوعة نفسها."""
     html = get("https://quranenc.com/ar/browse/" + KEY)
@@ -41,6 +53,9 @@ def sura_names():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    meta = translation_meta()
+    json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), ensure_ascii=False, indent=1)
+    print("الترجمة:", meta["title"], meta["version"], meta["date"])
     names = sura_names()
     assert len(names) == 114, names[:3]
     index, search = [], []
