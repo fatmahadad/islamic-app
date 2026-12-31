@@ -388,7 +388,8 @@ async function fillDaily() {
     const h = hi[(doy * 7) % hi.length];
     el("daily-hadith").innerHTML = '<div class="card pad"><div class="card-title"><h2>حديث اليوم</h2><a class="more" href="#/hadith/h/' + h.id + '">اقرأ ›</a></div>' +
       '<div class="htext" style="font-size:19px">' + esc(h.t) + "</div>" +
-      '<div style="display:flex;align-items:center;gap:8px;margin-top:12px">' + gradeBadge(h.g) + '<span class="src">HadeethEnc</span></div></div>';
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:12px">' + gradeBadge(h.g) + '</div>' +
+      '<div class="src" style="margin-top:10px;display:block">' + hCredit() + "</div></div>";
   } catch (e) { el("daily-hadith").innerHTML = ""; }
 }
 function tickHome() {
@@ -629,7 +630,7 @@ async function viewAdhkar() {
   let v = '<div class="wrap"><div class="stack" style="padding-top:6px">';
   v += '<div class="card pad" style="background:linear-gradient(160deg,var(--brand-soft),var(--surface))">' +
     '<div style="font-family:var(--quran);font-size:22px;line-height:1.9">فَاذْكُرُونِي أَذْكُرْكُمْ</div>' +
-    '<div class="note" style="margin-top:2px">سورة البقرة · ١٥٢</div>' +
+    '<div class="note" style="margin-top:2px">سورة البقرة · ١٥٢ · ' + qCredit() + '</div>' +
     '<div class="note" style="margin-top:8px">أذكار وأدعية من السنة، مع عدّاد لكل ذكر.</div></div>';
   v += '<div class="card">';
   for (const id of ADH_SECTIONS) {
