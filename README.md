@@ -1,27 +1,60 @@
-# Islamic app — web demo
+# نور — تطبيق إسلامي
 
-A web version of my Flutter **Islamic app**, Arabic first and right to left: prayer times calculated on the device, the qibla direction, a tasbih counter, adhkar with counters and six short surahs.
+نسخة الويب الكاملة من تطبيق **إسلامي**، أعيد بناؤها من الصفر بمحتوى موثّق من مصادره الرسمية.
 
-**Live demo:** https://fatmahadad.github.io/islamic-app/
+**تجربة مباشرة:** https://fatmahadad.github.io/islamic-app/
 
-## What it does
+## ما في التطبيق
 
-- Prayer times for 18 cities, or for your own location if you allow it, with the next prayer and a live countdown
-- Five calculation methods (Egyptian, Muslim World League, Umm al-Qura, Karachi, ISNA) and the sunrise time shown so the end of fajr is clear
-- Qibla direction: the bearing to the Kaaba in degrees from true north, the distance, and a dial that can follow the phone's compass where the browser allows it
-- Tasbih counter with targets of 33, 99, 100 or 1,000, haptic feedback where supported, and a saved total
-- Adhkar with a counter for each dhikr
-- Six short surahs: al-Fatiha, al-Ikhlas, al-Falaq, an-Nas, al-Kawthar and al-Asr
-- Hijri date (Umm al-Qura calendar) and the Gregorian date
+| القسم | ما يفعله |
+| --- | --- |
+| **المصحف** | ١١٤ سورة كاملة بالنص العثماني من QuranEnc، مع **التفسير الميسر** لكل آية (مجمع الملك فهد). اضغط أي آية ليظهر تفسيرها، مع نسخ ومشاركة وعلامة مرجعية و«متابعة القراءة». بحث في ٦٢٣٦ آية يتجاهل التشكيل. |
+| **الحديث** | ٣٥٧٤ حديثًا من HadeethEnc موزّعة على ٤٩٣ بابًا: نص الحديث، درجته (صحيح/حسن/ضعيف)، من خرّجه، الشرح، الفوائد، معاني الكلمات، ومراجع التخريج. بحث في النصوص والشروح. |
+| **الأذكار** | أذكار الصباح والمساء والأدعية المأثورة وأذكار النوم والمسجد والخلاء والمنزل وأوقات الشدة، كل ذكر بنصه ودرجته، مع عدّاد لكل ذكر. |
+| **الصلاة** | مواقيت محسوبة داخل التطبيق لـ ٥٥ مدينة، ست طرق حساب (المصرية، رابطة العالم الإسلامي، أم القرى، كراتشي، ISNA، الإمارات)، عدّاد تنازلي للصلاة القادمة، التاريخ الهجري والميلادي، وضبط الدقائق والتاريخ الهجري. |
+| **القبلة** | زاوية القبلة من الشمال الحقيقي ومسافة الكعبة، وقرص يعمل ببوصلة الهاتف. |
+| **المسبحة** | عدّاد تسبيح بأهداف ٣٣ و٩٩ و١٠٠ و١٠٠٠، محفوظ في الجهاز. |
 
-## How it is built
+إضافات: وضع ليلي، حجم خط للمصحف، عمل بلا إنترنت (service worker)، وتثبيت كتطبيق على الشاشة الرئيسية (PWA). لا يجمع التطبيق أي بيانات ولا يرسل شيئًا لأي خدمة.
 
-Plain HTML, CSS and JavaScript in one file, with no external services. The prayer times and the qibla bearing are computed in the page from the city's coordinates using the standard solar formulas (Julian day, solar declination, equation of time, the sun's angle below the horizon for fajr and isha, and the shadow factor for asr). The Hijri date comes from the browser's built-in Umm al-Qura calendar. The counter and the chosen city and method are kept in `localStorage`.
+## المصادر والحقوق
 
-## Run it
+- **القرآن والتفسير:** [موسوعة القرآن الكريم — QuranEnc](https://quranenc.com)، التفسير الميسر لمجمع الملك فهد لطباعة المصحف الشريف.
+- **الأحاديث وشروحها:** [موسوعة الأحاديث النبوية المترجمة — HadeethEnc](https://hadeethenc.com).
+- المحتوى من [الجمعية العلمية للعناية بلغات القرآن](https://dev.islamiccontent.org) و[IslamHouse](https://islamhouse.com)، متاح للمطورين مجانًا بشرط ذكر المصدر — والمصدر مذكور في كل شاشة وفي صفحة «المصادر».
 
-Open `index.html` in a browser. Location needs `https://` or `localhost`, which the live demo has.
+التفاصيل الكاملة والخطوط في [CREDITS.md](CREDITS.md).
 
-## Note
+## البنية
 
-Calculated times can differ a few minutes from your local mosque, so check with the mosque for prayer. This is the web demo of the Flutter app of the same name, built as a portfolio sample.
+```
+index.html            هيكل الصفحة
+styles.css            التصميم (فاتح/داكن، عربي RTL)
+app.js                كل منطق التطبيق: التوجيه، المواقيت الفلكية، القبلة، المصحف، الحديث
+fonts/                خطوط عربية مضمّنة (Scheherazade New، Amiri، IBM Plex Sans Arabic)
+data/quran/           ١١٤ ملف سورة + فهرس + فهرس بحث + آيات اليوم
+data/hadith/          شجرة الأبواب + فهرس الأحاديث + نصوصها مقسمة + فهرس بحث
+build/fetch_quran.py  يعيد بناء data/quran من واجهة QuranEnc
+build/fetch_hadith.py يعيد بناء data/hadith من تنزيل HadeethEnc (SQLite)
+sw.js, manifest.webmanifest, icon.svg, icon-512.png
+```
+
+### إعادة بناء البيانات
+
+```bash
+python3 build/fetch_quran.py     # يحتاج اتصالًا بالإنترنت
+python3 build/fetch_hadith.py
+```
+
+### التشغيل محليًا
+
+```bash
+python3 -m http.server 8000
+# ثم افتح http://localhost:8000
+```
+
+## ملاحظات
+
+- المواقيت محسوبة فلكيًا (صيغ Julian day وزاوية الشمس)، وقد تختلف دقيقة أو دقيقتين عن تقويم مسجدك؛ راجع مسجدك.
+- التوقيت الصيفي يُحتسب تلقائيًا من المنطقة الزمنية للمدينة.
+- نصوص القرآن والأحاديث تُعرض كما وردت من المصدر بدون أي تعديل.
